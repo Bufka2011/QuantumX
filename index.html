@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuantumX — DigiTech Industries</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #000000;
+    --white: #ffffff;
+    --cyan: #00e5ff;
+    --blue: #0066ff;
+    --quantum: #00ffcc;
+    --glow: rgba(0, 229, 255, 0.4);
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: #080818;
+    overflow: hidden;
+    font-family: 'Inter', sans-serif;
+    cursor: default;
+    user-select: none;
+  }
+
+  /* Custom cursor disabled */
+  .cursor, .cursor-ring { display: none; }
+
+  /* Scenes container */
+  #presentation {
+    position: fixed;
+    inset: 0;
+    background: #000;
+  }
+
+  .scene {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .scene.active {
+    opacity: 1;
+    pointer-events: none;
+  }
+
+  /* Tap hint */
+  #tap-hint {
+    position: fixed;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(255,255,255,0.65);
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    animation: pulse-hint 2s ease-in-out infinite;
+    z-index: 100;
+    transition: opacity 0.5s;
+  }
+  @keyframes pulse-hint {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 0.7; }
+  }
+
+  /* Progress dots */
+  #progress {
+    position: fixed;
+    bottom: 40px;
+    right: 40px;
+    display: flex;
+    gap: 6px;
+    z-index: 100;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  #progress.visible { opacity: 1; }
+  .dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.55);
+    transition: background 0.4s, transform 0.4s;
+  }
+  .dot.active {
+    background: var(--cyan);
+    transform: scale(1.4);
+  }
+
+  /* ===================== SCENE 0: Black ===================== */
+  #scene-0 {
+    background: #000;
+    z-index: 10;
+  }
+  #scene-0 .click-prompt {
+    color: rgba(255,255,255,0.50);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    animation: breathe 3s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    0%,100% { opacity: 0.15; }
+    50% { opacity: 0.45; }
+  }
+
+  /* ===================== SCENE 1: DigiTech Logo ===================== */
+  #scene-1 .logo-wrapper {
+    text-align: center;
+    animation: none;
+  }
+  #scene-1.active .logo-wrapper { animation: fade-up 1.2s 0.3s both; }
+  .logo-mark {
+    width: 72px; height: 72px;
+    margin: 0 auto 28px;
+    position: relative;
+  }
+  .logo-mark svg { width: 100%; height: 100%; }
+  .logo-text {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 6px;
+  }
+  .logo-tagline {
+    font-family: 'Inter', sans-serif;
+    font-size: 17px;
+    font-style: italic;
+    color: rgba(255,255,255,0.65);
+    letter-spacing: 1px;
+  }
+
+  /* ===================== SCENE 3: QUANTUMX Title ===================== */
+  #scene-3 {
+    overflow: hidden;
+  }
+  .qx-title {
+    font-family: 'Montserrat', sans-serif;
+    font-size: clamp(80px, 18vw, 220px);
+    color: var(--white);
+    letter-spacing: -2px;
+    line-height: 1;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+  }
+  #scene-3.active .qx-title { animation: title-reveal 1.4s 0.1s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .qx-sub {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-top: 16px;
+    text-align: center;
+  }
+  #scene-3.active .qx-sub { animation: fade-up 1s 0.8s both; }
+  .qx-glow-ring {
+    position: absolute;
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,229,255,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  #scene-3.active .qx-glow-ring { animation: glow-pulse 3s ease-in-out infinite; }
+
+  /* ===================== SCENE 4: Phone Visual ===================== */
+  #scene-4 {
+    gap: 0;
+  }
+  .phone-stage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+  }
+  .phone-outer {
+    width: 220px;
+    height: 450px;
+    border-radius: 42px;
+    background: linear-gradient(145deg, #1a1a1a 0%, #0a0a0a 40%, #1f1f1f 100%);
+    border: 1.5px solid rgba(255,255,255,0.18);
+    position: relative;
+    box-shadow:
+      0 20px 60px rgba(0,0,0,0.8),
+      inset 0 1px 0 rgba(255,255,255,0.08);
+    z-index: 2;
+  }
+  #scene-4.active .phone-outer { animation: phone-float 1.5s 0.3s cubic-bezier(0.16,1,0.3,1) both; }
+  .phone-screen {
+    position: absolute;
+    inset: 8px;
+    border-radius: 36px;
+    background: #000;
+    overflow: hidden;
+  }
+  .phone-screen-glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 30%, rgba(0,229,255,0.2) 0%, transparent 70%);
+    animation: screen-breathe 3s ease-in-out infinite;
+  }
+  .phone-notch {
+    position: absolute;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90px;
+    height: 28px;
+    background: #000;
+    border-radius: 14px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .notch-camera {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #1a1a1a;
+    border: 1px solid #333;
+    position: relative;
+  }
+  .notch-camera::after {
+    content: '';
+    position: absolute;
+    inset: 2px;
+    border-radius: 50%;
+    background: rgba(0,100,200,0.4);
+  }
+  .phone-screen-content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px 30px;
+    gap: 12px;
+  }
+  .screen-qx-logo {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 52px;
+    color: var(--white);
+    letter-spacing: -1px;
+    line-height: 1;
+  }
+  .screen-tagline {
+    font-family: 'Inter', sans-serif;
+    font-size: 7px;
+    letter-spacing: 3px;
+    color: var(--cyan);
+    text-align: center;
+  }
+  .screen-ai-bar {
+    width: 100%;
+    background: rgba(0,229,255,0.08);
+    border: 1px solid rgba(0,229,255,0.2);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-top: 10px;
+  }
+  .ai-bar-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 6px;
+    letter-spacing: 2px;
+    color: var(--cyan);
+    margin-bottom: 6px;
+  }
+  .ai-bar-wave {
+    height: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .ai-bar-wave canvas { width: 100%; height: 100%; }
+  .phone-side-btn {
+    position: absolute;
+    right: -3px;
+    width: 3px;
+    border-radius: 0 2px 2px 0;
+    background: rgba(255,255,255,0.1);
+  }
+  .phone-vol-up { top: 100px; height: 40px; }
+  .phone-vol-dn { top: 150px; height: 40px; }
+  .phone-power { right: auto; left: -3px; top: 120px; height: 60px; border-radius: 2px 0 0 2px; }
+
+  /* Floating particles around phone */
+  .particle-field {
+    position: absolute;
+    inset: -100px;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .particle {
+    position: absolute;
+    width: 2px; height: 2px;
+    border-radius: 50%;
+    background: var(--cyan);
+    opacity: 0;
+  }
+  #scene-4.active .particle { animation: particle-float var(--dur) var(--delay) ease-in-out infinite; }
+
+  .phone-label-right {
+    position: absolute;
+    right: 60px;
+    top: 50%;
+    transform: translateY(-50%);
+    text-align: left;
+    z-index: 3;
+  }
+  #scene-4.active .phone-label-right { animation: fade-left 1s 1.2s both; }
+  .phone-label-right .feature-name {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 48px;
+    color: var(--white);
+    line-height: 1;
+    letter-spacing: 1px;
+  }
+  .phone-label-right .feature-desc {
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    color: rgba(255,255,255,0.75);
+    font-style: italic;
+    margin-top: 8px;
+    max-width: 200px;
+    line-height: 1.5;
+  }
+  .phone-label-left {
+    position: absolute;
+    left: 60px;
+    top: 50%;
+    transform: translateY(-50%);
+    text-align: right;
+    z-index: 3;
+  }
+  #scene-4.active .phone-label-left { animation: fade-right 1s 1.5s both; }
+
+  /* ===================== SCENE 5: Quantum Compression ===================== */
+  #scene-5 {
+    text-align: center;
+    padding: 60px 40px;
+    gap: 0;
+  }
+  .quantum-eyebrow {
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  #scene-5.active .quantum-eyebrow { animation: fade-up 0.8s 0.1s both; }
+  .quantum-headline {
+    font-family: 'Montserrat', sans-serif;
+    font-size: clamp(50px, 10vw, 120px);
+    color: var(--white);
+    line-height: 1;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+  }
+  #scene-5.active .quantum-headline { animation: title-reveal 1.2s 0.2s both; }
+  .quantum-sub-headline {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(18px, 3vw, 28px);
+    font-style: italic;
+    color: rgba(255,255,255,0.78);
+    margin-bottom: 50px;
+  }
+  #scene-5.active .quantum-sub-headline { animation: fade-up 0.8s 0.5s both; }
+
+  .compression-visual {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 30px;
+    margin-bottom: 50px;
+  }
+  #scene-5.active .compression-visual { animation: fade-up 1s 0.7s both; }
+  .comp-box {
+    text-align: center;
+  }
+  .comp-cube {
+    margin: 0 auto 12px;
+    background: linear-gradient(135deg, rgba(0,229,255,0.15), rgba(0,102,255,0.1));
+    border: 1px solid rgba(0,229,255,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    color: var(--cyan);
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+  .comp-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.72);
+    text-transform: uppercase;
+  }
+  .comp-arrow {
+    color: var(--cyan);
+    font-size: 24px;
+    opacity: 0.6;
+    animation: arrow-pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes arrow-pulse {
+    0%,100% { transform: translateX(0); opacity: 0.6; }
+    50% { transform: translateX(5px); opacity: 1; }
+  }
+
+  .quantum-body {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(16px, 2.5vw, 22px);
+    color: rgba(255,255,255,0.80);
+    max-width: 580px;
+    margin: 0 auto;
+    line-height: 1.8;
+  }
+  #scene-5.active .quantum-body { animation: fade-up 0.8s 0.9s both; }
+  .quantum-body strong { color: rgba(255,255,255,0.9); font-weight: 600; font-style: italic; }
+
+  /* ===================== SCENE 6: Specs ===================== */
+  #scene-6 { padding: 60px 40px; }
+  .specs-eyebrow {
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--cyan);
+    text-transform: uppercase;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  #scene-6.active .specs-eyebrow { animation: fade-up 0.8s 0.1s both; }
+  .specs-title {
+    font-family: 'Montserrat', sans-serif;
+    font-size: clamp(42px, 8vw, 90px);
+    color: var(--white);
+    text-align: center;
+    letter-spacing: 2px;
+    margin-bottom: 50px;
+  }
+  #scene-6.active .specs-title { animation: title-reveal 1.2s 0.2s both; }
+
+  .specs-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    max-width: 800px;
+    width: 100%;
+  }
+  .spec-card {
+    border: 1px solid rgba(0,229,255,0.15);
+    border-radius: 16px;
+    padding: 28px 24px;
+    background: rgba(0,229,255,0.03);
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .spec-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,229,255,0.4), transparent);
+  }
+  .spec-icon {
+    font-size: 28px;
+    margin-bottom: 14px;
+    display: block;
+  }
+  .spec-value {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 36px;
+    color: var(--white);
+    letter-spacing: 1px;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .spec-name {
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .spec-desc {
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    color: rgba(255,255,255,0.72);
+    font-style: italic;
+    line-height: 1.5;
+  }
+
+  #scene-6.active .spec-card:nth-child(1) { animation: fade-up 0.7s 0.4s both; }
+  #scene-6.active .spec-card:nth-child(2) { animation: fade-up 0.7s 0.55s both; }
+  #scene-6.active .spec-card:nth-child(3) { animation: fade-up 0.7s 0.7s both; }
+  #scene-6.active .spec-card:nth-child(4) { animation: fade-up 0.7s 0.85s both; }
+  #scene-6.active .spec-card:nth-child(5) { animation: fade-up 0.7s 1.0s both; }
+  #scene-6.active .spec-card:nth-child(6) { animation: fade-up 0.7s 1.15s both; }
+
+  /* ===================== SCENE 7: AI / LLM ===================== */
+  #scene-7 { padding: 60px 40px; text-align: center; }
+  #scene-7.active .quantum-eyebrow { animation: fade-up 0.8s 0.1s both; }
+
+  .ai-headline {
+    font-family: 'Montserrat', sans-serif;
+    font-size: clamp(46px, 9vw, 100px);
+    color: var(--white);
+    letter-spacing: 2px;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  #scene-7.active .ai-headline { animation: title-reveal 1.2s 0.2s both; }
+  .ai-sub {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(16px, 2.5vw, 26px);
+    font-style: italic;
+    color: rgba(255,255,255,0.75);
+    margin-bottom: 44px;
+  }
+  #scene-7.active .ai-sub { animation: fade-up 0.8s 0.5s both; }
+
+  .llm-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 560px;
+    width: 100%;
+    margin: 0 auto 44px;
+  }
+  .llm-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 12px;
+    padding: 16px 20px;
+    background: rgba(255,255,255,0.02);
+    text-align: left;
+  }
+  .llm-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--quantum);
+    flex-shrink: 0;
+    box-shadow: 0 0 10px var(--quantum);
+    animation: dot-blink 2s ease-in-out infinite;
+  }
+  @keyframes dot-blink {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  .llm-name {
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    color: var(--white);
+    letter-spacing: 1px;
+    flex: 1;
+  }
+  .llm-size {
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    color: var(--cyan);
+    letter-spacing: 1px;
+  }
+  #scene-7.active .llm-row:nth-child(1) { animation: fade-left 0.6s 0.7s both; }
+  #scene-7.active .llm-row:nth-child(2) { animation: fade-left 0.6s 0.85s both; }
+  #scene-7.active .llm-row:nth-child(3) { animation: fade-left 0.6s 1.0s both; }
+  #scene-7.active .llm-row:nth-child(4) { animation: fade-left 0.6s 1.15s both; }
+
+  .ai-body {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(15px, 2vw, 20px);
+    color: rgba(255,255,255,0.75);
+    max-width: 520px;
+    margin: 0 auto;
+    line-height: 1.8;
+  }
+  .ai-body strong { color: rgba(255,255,255,0.85); font-style: italic; }
+  #scene-7.active .ai-body { animation: fade-up 0.8s 1.3s both; }
+
+  /* ===================== SCENE 8: Partners ===================== */
+  #scene-8 { text-align: center; padding: 60px 40px; }
+  .partners-eyebrow {
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: rgba(255,255,255,0.72);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  #scene-8.active .partners-eyebrow { animation: fade-up 0.8s 0.1s both; }
+  .partners-title {
+    font-family: 'Montserrat', sans-serif;
+    font-size: clamp(42px, 8vw, 86px);
+    color: var(--white);
+    letter-spacing: 2px;
+    margin-bottom: 14px;
+  }
+  #scene-8.active .partners-title { animation: title-reveal 1.2s 0.2s both; }
+  .partners-sub {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(15px, 2vw, 22px);
+    color: rgba(255,255,255,0.72);
+    font-style: italic;
+    margin-bottom: 60px;
+  }
+  #scene-8.active .partners-sub { animation: fade-up 0.8s 0.4s both; }
+
+  .partners-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 48px;
+    flex-wrap: wrap;
+  }
+  .partner-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 32px 40px;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    background: rgba(255,255,255,0.02);
+    transition: border-color 0.4s, background 0.4s;
+    min-width: 160px;
+  }
+  .partner-card:hover {
+    border-color: rgba(0,229,255,0.3);
+    background: rgba(0,229,255,0.04);
+  }
+  .partner-logo {
+    font-size: 40px;
+    line-height: 1;
+  }
+  .partner-name {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: rgba(255,255,255,0.80);
+    text-transform: uppercase;
+  }
+  .partner-role {
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-style: italic;
+    color: rgba(255,255,255,0.60);
+    text-align: center;
+  }
+  #scene-8.active .partner-card:nth-child(1) { animation: fade-up 0.8s 0.6s both; }
+  #scene-8.active .partner-card:nth-child(2) { animation: fade-up 0.8s 0.8s both; }
+  #scene-8.active .partner-card:nth-child(3) { animation: fade-up 0.8s 1.0s both; }
+
+  /* ===================== SCENE 9: Preorder ===================== */
+  #scene-9 { text-align: center; padding: 60px 40px; }
+  .preorder-eyebrow {
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--cyan);
+    margin-bottom: 20px;
+  }
+  #scene-9.active .preorder-eyebrow { animation: fade-up 0.8s 0.1s both; }
+  .preorder-headline {
+    font-family: 'Montserrat', sans-serif;
+    font-size: clamp(60px, 14vw, 160px);
+    color: var(--white);
+    letter-spacing: -1px;
+    line-height: 1;
+    margin-bottom: 10px;
+  }
+  #scene-9.active .preorder-headline { animation: title-reveal 1.4s 0.2s both; }
+  .preorder-year {
+    font-family: 'Montserrat', sans-serif;
+    font-size: clamp(40px, 8vw, 90px);
+    background: linear-gradient(90deg, var(--cyan), var(--blue));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 2px;
+    margin-bottom: 40px;
+  }
+  #scene-9.active .preorder-year { animation: fade-up 0.8s 0.7s both; }
+
+  .preorder-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 40px;
+    background: var(--cyan);
+    color: #000;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    border-radius: 100px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: background 0.3s, transform 0.2s, box-shadow 0.3s;
+    margin-bottom: 50px;
+  }
+  .preorder-btn:hover {
+    background: #fff;
+    transform: scale(1.03);
+    box-shadow: 0 0 40px rgba(0,229,255,0.4);
+  }
+  #scene-9.active .preorder-btn { animation: fade-up 0.8s 1.0s both; }
+
+  .price-row {
+    display: flex;
+    gap: 32px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .price-tier {
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 24px 32px;
+    min-width: 140px;
+  }
+  .tier-name {
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: rgba(255,255,255,0.72);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .tier-price {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 38px;
+    color: var(--white);
+    letter-spacing: 1px;
+    line-height: 1;
+  }
+  .tier-storage {
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    color: rgba(255,255,255,0.65);
+    font-style: italic;
+    margin-top: 4px;
+  }
+  #scene-9.active .price-tier:nth-child(1) { animation: fade-up 0.8s 1.2s both; }
+  #scene-9.active .price-tier:nth-child(2) { animation: fade-up 0.8s 1.35s both; }
+  #scene-9.active .price-tier:nth-child(3) { animation: fade-up 0.8s 1.5s both; }
+
+  .digitech-footer {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: rgba(255,255,255,0.50);
+    white-space: nowrap;
+  }
+  #scene-9.active .digitech-footer { animation: fade-up 0.8s 1.8s both; }
+
+  /* ===================== Animations ===================== */
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fade-left {
+    from { opacity: 0; transform: translateX(40px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes fade-right {
+    from { opacity: 0; transform: translateX(-40px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes title-reveal {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes phone-float {
+    from { opacity: 0; transform: translateY(80px) scale(0.85); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes levitate {
+    0%,100% { transform: translateY(0px); }
+    50% { transform: translateY(-14px); }
+  }
+  @keyframes glow-pulse {
+    0%,100% { transform: scale(1); opacity: 0.6; }
+    50% { transform: scale(1.15); opacity: 1; }
+  }
+  @keyframes particle-float {
+    0% { opacity: 0; transform: translate(0, 0); }
+    10% { opacity: 0.8; }
+    90% { opacity: 0.8; }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)); }
+  }
+  @keyframes screen-breathe {
+    0%,100% { opacity: 0.6; }
+    50% { opacity: 1; }
+  }
+
+  /* Global ambient background glow that shifts per scene */
+  .ambient {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    transition: background 2s ease;
+  }
+
+  /* ===================== SCENE NEW1: The Limits of Now ===================== */
+  #scene-new1 { text-align: center; padding: 60px 40px; gap: 0; }
+  #scene-new1.active .quantum-eyebrow { animation: fade-up 0.8s 0.1s both; }
+  .limits-headline {
+    font-family: 'Montserrat', sans-serif;
+    font-size: clamp(52px, 10vw, 110px);
+    color: var(--white);
+    line-height: 1;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+  #scene-new1.active .limits-headline { animation: title-reveal 1.2s 0.2s both; }
+  .limits-sub {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(16px, 2.5vw, 24px);
+    font-style: italic;
+    color: rgba(255,255,255,0.72);
+    margin-bottom: 52px;
+  }
+  #scene-new1.active .limits-sub { animation: fade-up 0.8s 0.5s both; }
+  .limits-grid {
+    display: flex;
+    gap: 32px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 44px;
+    max-width: 820px;
+    width: 100%;
+  }
+  #scene-new1.active .limits-grid { animation: fade-up 0.8s 0.7s both; }
+  .limit-item {
+    flex: 1;
+    min-width: 180px;
+    max-width: 240px;
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 18px;
+    padding: 30px 24px;
+    background: rgba(255,255,255,0.02);
+    position: relative;
+    overflow: hidden;
+  }
+  .limit-item::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+  }
+  .limit-stat {
+    font-family: 'Montserrat', sans-serif;
+    font-size: clamp(42px, 6vw, 62px);
+    color: rgba(255,255,255,0.85);
+    letter-spacing: 1px;
+    line-height: 1;
+    margin-bottom: 12px;
+  }
+  .limit-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    color: rgba(255,255,255,0.65);
+    font-style: italic;
+    line-height: 1.55;
+  }
+  .limits-body {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(16px, 2.5vw, 22px);
+    color: rgba(255,255,255,0.78);
+    max-width: 560px;
+    margin: 0 auto;
+    line-height: 1.8;
+  }
+  #scene-new1.active .limits-body { animation: fade-up 0.8s 1.0s both; }
+  .limits-body strong { color: var(--cyan); font-style: italic; font-weight: 600; }
+
+  /* ===================== SCENE NEW2: Design ===================== */
+  #scene-new2 { text-align: center; padding: 60px 40px; gap: 0; }
+  #scene-new2.active .quantum-eyebrow { animation: fade-up 0.8s 0.1s both; }
+  .design-headline {
+    font-family: 'Montserrat', sans-serif;
+    font-size: clamp(52px, 10vw, 110px);
+    color: var(--white);
+    line-height: 1;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+  #scene-new2.active .design-headline { animation: title-reveal 1.2s 0.2s both; }
+  .design-sub {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(16px, 2.5vw, 24px);
+    font-style: italic;
+    color: rgba(255,255,255,0.72);
+    margin-bottom: 52px;
+  }
+  #scene-new2.active .design-sub { animation: fade-up 0.8s 0.5s both; }
+  .design-specs-row {
+    display: flex;
+    gap: 0;
+    justify-content: center;
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 20px;
+    overflow: hidden;
+    max-width: 720px;
+    width: 100%;
+    margin-bottom: 44px;
+  }
+  #scene-new2.active .design-specs-row { animation: fade-up 0.8s 0.7s both; }
+  .design-stat {
+    flex: 1;
+    padding: 28px 20px;
+    border-right: 1px solid rgba(255,255,255,0.07);
+    background: rgba(255,255,255,0.015);
+  }
+  .design-stat:last-child { border-right: none; }
+  .design-stat-num {
+    font-family: 'Montserrat', sans-serif;
+    font-size: clamp(32px, 5vw, 48px);
+    color: var(--white);
+    letter-spacing: 1px;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .design-stat-unit {
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .design-stat-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    color: rgba(255,255,255,0.65);
+    font-style: italic;
+  }
+  .design-body {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(16px, 2.2vw, 21px);
+    color: rgba(255,255,255,0.78);
+    max-width: 580px;
+    margin: 0 auto 20px;
+    line-height: 1.85;
+  }
+  #scene-new2.active .design-body { animation: fade-up 0.8s 1.0s both; }
+  .design-body strong { color: rgba(255,255,255,0.9); font-style: italic; font-weight: 600; }
+  .design-materials {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    flex-wrap: wrap;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+  #scene-new2.active .design-materials { animation: fade-up 0.8s 1.2s both; }
+  .design-pill {
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.72);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 100px;
+    padding: 7px 16px;
+    text-transform: uppercase;
+  }
+
+  /* ===================== SCENE NEW3: Privacy ===================== */
+  #scene-new3 { text-align: center; padding: 60px 40px; gap: 0; }
+  #scene-new3.active .quantum-eyebrow { animation: fade-up 0.8s 0.1s both; }
+  .privacy-headline {
+    font-family: 'Montserrat', sans-serif;
+    font-size: clamp(52px, 10vw, 110px);
+    color: var(--white);
+    line-height: 1;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+  #scene-new3.active .privacy-headline { animation: title-reveal 1.2s 0.2s both; }
+  .privacy-sub {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(16px, 2.5vw, 24px);
+    font-style: italic;
+    color: rgba(255,255,255,0.72);
+    margin-bottom: 50px;
+  }
+  #scene-new3.active .privacy-sub { animation: fade-up 0.8s 0.5s both; }
+  .privacy-features {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    max-width: 720px;
+    width: 100%;
+    margin-bottom: 44px;
+    text-align: left;
+  }
+  .privacy-feat {
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 16px;
+    padding: 26px 24px;
+    background: rgba(255,255,255,0.02);
+    position: relative;
+    overflow: hidden;
+  }
+  .privacy-feat::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,229,255,0.25), transparent);
+  }
+  .privacy-feat-icon { font-size: 24px; margin-bottom: 12px; display: block; }
+  .privacy-feat-title {
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .privacy-feat-desc {
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    color: rgba(255,255,255,0.72);
+    font-style: italic;
+    line-height: 1.6;
+  }
+  #scene-new3.active .privacy-feat:nth-child(1) { animation: fade-up 0.7s 0.6s both; }
+  #scene-new3.active .privacy-feat:nth-child(2) { animation: fade-up 0.7s 0.75s both; }
+  #scene-new3.active .privacy-feat:nth-child(3) { animation: fade-up 0.7s 0.9s both; }
+  #scene-new3.active .privacy-feat:nth-child(4) { animation: fade-up 0.7s 1.05s both; }
+  .privacy-statement {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(18px, 2.8vw, 26px);
+    color: rgba(255,255,255,0.6);
+    max-width: 560px;
+    margin: 0 auto;
+    line-height: 1.7;
+    font-style: italic;
+  }
+  #scene-new3.active .privacy-statement { animation: fade-up 0.8s 1.2s both; }
+  .privacy-statement em { color: var(--white); font-style: normal; font-weight: 600; }
+
+  /* ===================== SCENE TECH: Advertising Techniques ===================== */
+  #scene-tech { text-align: center; padding: 60px 40px; gap: 0; }
+  #scene-tech.active .quantum-eyebrow { animation: fade-up 0.8s 0.1s both; }
+  .tech-headline {
+    font-family: 'Montserrat', sans-serif;
+    font-size: clamp(40px, 7vw, 80px);
+    color: var(--white);
+    line-height: 1;
+    letter-spacing: 2px;
+    margin-bottom: 40px;
+  }
+  #scene-tech.active .tech-headline { animation: title-reveal 1.2s 0.2s both; }
+  .tech-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    max-width: 820px;
+    width: 100%;
+    margin-bottom: 36px;
+    text-align: left;
+  }
+  .tech-card {
+    border: 1px solid rgba(0,229,255,0.15);
+    border-radius: 14px;
+    padding: 20px 18px;
+    background: rgba(0,229,255,0.03);
+    position: relative;
+    overflow: hidden;
+  }
+  .tech-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,229,255,0.35), transparent);
+  }
+  .tech-card-name {
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .tech-card-desc {
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    color: rgba(255,255,255,0.75);
+    font-style: italic;
+    line-height: 1.6;
+  }
+  #scene-tech.active .tech-card:nth-child(1) { animation: fade-up 0.6s 0.5s both; }
+  #scene-tech.active .tech-card:nth-child(2) { animation: fade-up 0.6s 0.65s both; }
+  #scene-tech.active .tech-card:nth-child(3) { animation: fade-up 0.6s 0.8s both; }
+  #scene-tech.active .tech-card:nth-child(4) { animation: fade-up 0.6s 0.95s both; }
+  #scene-tech.active .tech-card:nth-child(5) { animation: fade-up 0.6s 1.1s both; }
+  .tech-paragraph {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(14px, 2vw, 18px);
+    color: rgba(255,255,255,0.75);
+    max-width: 780px;
+    margin: 0 auto;
+    line-height: 1.85;
+    text-align: left;
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    padding: 24px 28px;
+    background: rgba(255,255,255,0.015);
+  }
+  #scene-tech.active .tech-paragraph { animation: fade-up 0.8s 1.25s both; }
+  .tech-paragraph strong { color: rgba(255,255,255,0.85); font-style: italic; }
+  @media (max-width: 700px) {
+    .tech-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+    .phone-label-right, .phone-label-left { display: none; }
+    .partners-row { gap: 20px; }
+    .price-row { gap: 16px; }
+  }
+  @media (max-width: 480px) {
+    .specs-grid { grid-template-columns: 1fr 1fr; }
+    .partner-card { min-width: 120px; padding: 20px 24px; }
+    .price-row { flex-direction: column; align-items: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="ambient" id="ambient"></div>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<div id="tap-hint">CLICK TO BEGIN</div>
+
+<div id="progress">
+  <!-- dots injected by JS -->
+</div>
+
+<div id="presentation">
+
+  <!-- SCENE 0: Pure Black -->
+  <div class="scene active" id="scene-0">
+    <div class="click-prompt">· · ·</div>
+  </div>
+
+  <!-- SCENE 1: DigiTech Logo -->
+  <div class="scene" id="scene-1">
+    <div class="logo-wrapper">
+      <div class="logo-mark">
+        <svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="36" cy="36" r="34" stroke="rgba(255,255,255,0.50)" stroke-width="1"/>
+          <path d="M20 36 L36 16 L52 36 L36 56 Z" fill="none" stroke="rgba(0,229,255,0.7)" stroke-width="1.5"/>
+          <path d="M28 36 L36 24 L44 36 L36 48 Z" fill="rgba(0,229,255,0.15)" stroke="rgba(0,229,255,0.5)" stroke-width="1"/>
+          <circle cx="36" cy="36" r="4" fill="rgba(0,229,255,0.8)"/>
+          <line x1="36" y1="16" x2="36" y2="8" stroke="rgba(0,229,255,0.3)" stroke-width="1"/>
+          <line x1="52" y1="36" x2="60" y2="36" stroke="rgba(0,229,255,0.3)" stroke-width="1"/>
+          <line x1="36" y1="56" x2="36" y2="64" stroke="rgba(0,229,255,0.3)" stroke-width="1"/>
+          <line x1="20" y1="36" x2="12" y2="36" stroke="rgba(0,229,255,0.3)" stroke-width="1"/>
+        </svg>
+      </div>
+      <div class="logo-text">DigiTech Industries</div>
+      <div class="logo-tagline">Engineering Tomorrow, Today</div>
+    </div>
+  </div>
+
+
+  <!-- SCENE NEW1: The Limits of Now -->
+  <div class="scene" id="scene-new1">
+    <div class="quantum-eyebrow">The Problem</div>
+    <div class="limits-headline">Hardware<br>Hit A Wall.</div>
+    <div class="limits-sub">For 60 years, we made chips smaller. Then physics said stop.</div>
+    <div class="limits-grid">
+      <div class="limit-item">
+        <div class="limit-stat">2nm</div>
+        <div class="limit-label">The smallest transistor ever mass-produced — approaching the width of a single atom</div>
+      </div>
+      <div class="limit-item">
+        <div class="limit-stat">~7B</div>
+        <div class="limit-label">Parameters — the ceiling for any AI model a smartphone can run today</div>
+      </div>
+      <div class="limit-item">
+        <div class="limit-stat">100%</div>
+        <div class="limit-label">Of truly powerful AI requires a data center, your data, and a stable internet connection</div>
+      </div>
+    </div>
+    <p class="limits-body">
+      Moore's Law is dead. The atom is the wall. Every smartphone on the market is, fundamentally, the same device — just dressed differently. The industry optimizes margins. DigiTech engineers <strong>breakthroughs.</strong>
+    </p>
+  </div>
+
+  <!-- SCENE 3: QUANTUMX Title Reveal -->
+  <div class="scene" id="scene-3">
+    <div class="qx-glow-ring"></div>
+    <div class="qx-title">QUANTUMX</div>
+    <div class="qx-sub">By DigiTech Industries · 2025</div>
+    <div style="font-family:'Inter',sans-serif;font-size:clamp(18px,2.8vw,28px);font-style:italic;color:rgba(255,255,255,0.75);margin-top:18px;letter-spacing:1px;text-align:center;animation:fade-up 1s 1.2s both;">
+      Infinite Power. Zero Compromise.
+    </div>
+  </div>
+
+  <!-- SCENE 4: Phone Visual -->
+  <div class="scene" id="scene-4">
+    <div class="phone-stage">
+      <!-- Left label -->
+      <div class="phone-label-left">
+        <div style="font-family:'Inter',sans-serif;font-size:9px;letter-spacing:4px;color:var(--cyan);text-transform:uppercase;margin-bottom:10px;text-align:right;">Quantum Hardware</div>
+        <div style="font-family:'Montserrat',sans-serif;font-size:42px;color:white;line-height:1;text-align:right;">Super&shy;computer<br>Inside</div>
+        <div style="font-family:'Inter',sans-serif;font-size:14px;color:rgba(255,255,255,0.72);font-style:italic;text-align:right;margin-top:8px;max-width:180px;line-height:1.5;">More processing power<br>than a data center.</div>
+      </div>
+
+      <!-- Phone mockup -->
+      <div class="phone-outer">
+        <div class="phone-side-btn phone-vol-up"></div>
+        <div class="phone-side-btn phone-vol-dn"></div>
+        <div class="phone-side-btn phone-power"></div>
+        <div class="phone-screen">
+          <div class="phone-screen-glow"></div>
+          <div class="phone-notch">
+            <div class="notch-camera"></div>
+          </div>
+          <div class="phone-screen-content">
+            <div class="screen-qx-logo">QX</div>
+            <div class="screen-tagline">QUANTUM · COMPRESSED · COMPUTING</div>
+            <div class="screen-ai-bar">
+              <div class="ai-bar-label">AI Processing · Active</div>
+              <div class="ai-bar-wave">
+                <canvas id="wave-canvas" width="160" height="20"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right label -->
+      <div class="phone-label-right">
+        <div style="font-family:'Inter',sans-serif;font-size:9px;letter-spacing:4px;color:var(--cyan);text-transform:uppercase;margin-bottom:10px;">Local AI</div>
+        <div class="feature-name">Run Any<br>LLM.<br>Offline.</div>
+        <div class="feature-desc">No cloud. No latency. Complete privacy.</div>
+      </div>
+
+      <!-- Particles -->
+      <div class="particle-field" id="particles"></div>
+    </div>
+  </div>
+
+  <!-- SCENE NEW2: Design -->
+  <div class="scene" id="scene-new2">
+    <div class="quantum-eyebrow">Form & Material</div>
+    <div class="design-headline">Nothing<br>Like It.</div>
+    <div class="design-sub">The most meticulously engineered object DigiTech has ever made.</div>
+    <div class="design-specs-row">
+      <div class="design-stat">
+        <div class="design-stat-num">5.4</div>
+        <div class="design-stat-unit">mm thin</div>
+        <div class="design-stat-label">Thinnest smartphone ever built</div>
+      </div>
+      <div class="design-stat">
+        <div class="design-stat-num">98</div>
+        <div class="design-stat-unit">grams</div>
+        <div class="design-stat-label">Lighter than a standard bar of soap</div>
+      </div>
+      <div class="design-stat">
+        <div class="design-stat-num">6.7"</div>
+        <div class="design-stat-unit">QOLED</div>
+        <div class="design-stat-label">Quantum OLED, 8K · 240Hz · 4000 nits</div>
+      </div>
+      <div class="design-stat">
+        <div class="design-stat-num">IP98</div>
+        <div class="design-stat-unit">rated</div>
+        <div class="design-stat-label">Submersible to 30m, space-certified</div>
+      </div>
+    </div>
+    <p class="design-body">
+      The chassis is milled from a <strong>single block of Quantum-Titanium alloy</strong> — a material developed exclusively for DigiTech by partner labs at CERN. It's 40% lighter than aerospace-grade titanium, yet 3× more rigid. The display uses a self-healing quantum-glass substrate that repairs micro-scratches at the molecular level within 48 hours.
+    </p>
+    <div class="design-materials">
+      <span class="design-pill">Quantum-Titanium Body</span>
+      <span class="design-pill">Self-Healing Quantum Glass</span>
+      <span class="design-pill">Ceramic Shield Rear</span>
+      <span class="design-pill">Recycled Rare-Earth Elements</span>
+      <span class="design-pill">Zero-Emission Manufacturing</span>
+    </div>
+  </div>
+
+  <!-- SCENE 5: Quantum Compression -->
+  <div class="scene" id="scene-5">
+    <div class="quantum-eyebrow">Core Technology</div>
+    <div class="quantum-headline">Quantum<br>Compression</div>
+    <div class="quantum-sub-headline">Atoms, compressed. Space, transcended.</div>
+    <div class="compression-visual">
+      <div class="comp-box">
+        <div class="comp-cube" style="width:90px;height:90px;font-size:9px;">SERVER<br>RACK</div>
+        <div class="comp-label" style="margin-top:10px;">Standard Hardware</div>
+      </div>
+      <div class="comp-arrow">→</div>
+      <div class="comp-box">
+        <div style="font-size:44px;line-height:1;margin-bottom:12px;">⚛️</div>
+        <div class="comp-label">Quantum Field</div>
+      </div>
+      <div class="comp-arrow">→</div>
+      <div class="comp-box">
+        <div class="comp-cube" style="width:36px;height:36px;font-size:7px;background:rgba(0,229,255,0.2);border-color:rgba(0,229,255,0.5);">QX</div>
+        <div class="comp-label" style="margin-top:10px;">Smartphone Chip</div>
+      </div>
+    </div>
+    <p class="quantum-body">
+      DigiTech's proprietary <strong>Quantum Compression Field™</strong> manipulates atomic lattice spacing at the subatomic level — compressing an entire supercomputer's worth of silicon into a chip smaller than your fingernail. The laws of physics, rewritten.
+    </p>
+    <p class="quantum-body" style="margin-top:24px;font-size:clamp(14px,2vw,18px);color:rgba(255,255,255,0.38);">
+      Traditional miniaturization relies on lithography — etching transistors onto flat silicon wafers. Quantum Compression is fundamentally different: it compresses the <em>three-dimensional atomic structure</em> of materials under a controlled quantum field, reducing inter-atomic bond distances by up to 94% while preserving full electrical functionality. The resulting chip density is approximately 40,000× greater than the most advanced silicon fabricated today.
+    </p>
+  </div>
+
+  <!-- SCENE 6: Specs -->
+  <div class="scene" id="scene-6">
+    <div class="specs-eyebrow">Under the Surface</div>
+    <div class="specs-title">Unreal Specs</div>
+    <div class="specs-grid">
+      <div class="spec-card">
+        <span class="spec-icon">⚡</span>
+        <div class="spec-value">512</div>
+        <div class="spec-name">Quantum Cores</div>
+        <div class="spec-desc">Each core operating at compressed terahertz frequencies</div>
+      </div>
+      <div class="spec-card">
+        <span class="spec-icon">🧠</span>
+        <div class="spec-value">2TB</div>
+        <div class="spec-name">Neural RAM</div>
+        <div class="spec-desc">Quantum-density unified memory architecture</div>
+      </div>
+      <div class="spec-card">
+        <span class="spec-icon">💾</span>
+        <div class="spec-value">100TB</div>
+        <div class="spec-name">QStorage</div>
+        <div class="spec-desc">Compressed solid-state quantum storage</div>
+      </div>
+      <div class="spec-card">
+        <span class="spec-icon">🔋</span>
+        <div class="spec-value">30 Days</div>
+        <div class="spec-name">Battery Life</div>
+        <div class="spec-desc">Quantum energy harvesting from ambient radiation</div>
+      </div>
+      <div class="spec-card">
+        <span class="spec-icon">📷</span>
+        <div class="spec-value">1B MP</div>
+        <div class="spec-name">Quantum Lens</div>
+        <div class="spec-desc">Light-field imaging with atomic-level focus resolution</div>
+      </div>
+      <div class="spec-card">
+        <span class="spec-icon">🌐</span>
+        <div class="spec-value">10 Tbps</div>
+        <div class="spec-name">Quantum Link</div>
+        <div class="spec-desc">Entanglement-assisted wireless data transfer</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 7: AI & LLM -->
+  <div class="scene" id="scene-7">
+    <div class="quantum-eyebrow">AI · On Device · Offline</div>
+    <div class="ai-headline">Your Personal<br>AI Supercomputer</div>
+    <div class="ai-sub">Run the world's most powerful LLMs — privately, instantly, without the cloud.</div>
+    <div class="llm-list">
+      <div class="llm-row">
+        <div class="llm-dot"></div>
+        <div class="llm-name">DeepSeek-R2 Ultra</div>
+        <div class="llm-size">700B params</div>
+      </div>
+      <div class="llm-row">
+        <div class="llm-dot" style="animation-delay:0.3s"></div>
+        <div class="llm-name">Llama 5 · Uncensored</div>
+        <div class="llm-size">405B params</div>
+      </div>
+      <div class="llm-row">
+        <div class="llm-dot" style="animation-delay:0.6s"></div>
+        <div class="llm-name">Mistral Quantum Edition</div>
+        <div class="llm-size">290B params</div>
+      </div>
+      <div class="llm-row">
+        <div class="llm-dot" style="animation-delay:0.9s"></div>
+        <div class="llm-name">+ Any HuggingFace Model</div>
+        <div class="llm-size">Unlimited</div>
+      </div>
+    </div>
+    <p class="ai-body">
+      <strong>Zero latency. Zero cloud dependency. Zero privacy compromise.</strong> Every token generated locally, every model running natively on the 512-core Quantum Processing Unit.
+    </p>
+    <p class="ai-body" style="margin-top:20px;font-size:clamp(13px,1.8vw,18px);color:rgba(255,255,255,0.72);">
+      The QPU's architecture was co-designed with NVIDIA and Intel specifically to run transformer models with full 32-bit floating-point precision — not quantized, not compressed, not approximated. Full fidelity. The same quality you'd expect from a cloud API, running silently in your pocket, responding in milliseconds.
+    </p>
+  </div>
+
+  <!-- SCENE NEW3: Privacy -->
+  <div class="scene" id="scene-new3">
+    <div class="quantum-eyebrow">Security · Privacy · Trust</div>
+    <div class="privacy-headline">Your Data<br>Never Leaves.</div>
+    <div class="privacy-sub">Not because we promise it. Because it's architecturally impossible.</div>
+    <div class="privacy-features">
+      <div class="privacy-feat">
+        <span class="privacy-feat-icon">🔒</span>
+        <div class="privacy-feat-title">On-Device Everything</div>
+        <div class="privacy-feat-desc">Every AI inference, every computation, every thought you share with QuantumX runs entirely within the device. No packet ever leaves your palm.</div>
+      </div>
+      <div class="privacy-feat">
+        <span class="privacy-feat-icon">🧬</span>
+        <div class="privacy-feat-title">Quantum Encryption</div>
+        <div class="privacy-feat-desc">All stored data is encrypted using a 4096-qubit quantum key generated from your unique biometric signature at first setup. Mathematically unbreakable.</div>
+      </div>
+      <div class="privacy-feat">
+        <span class="privacy-feat-icon">🛡️</span>
+        <div class="privacy-feat-title">Zero-Knowledge Architecture</div>
+        <div class="privacy-feat-desc">DigiTech has no servers to subpoena, no logs to audit, no backdoors to exploit. We designed the system so that we structurally cannot know anything about you.</div>
+      </div>
+      <div class="privacy-feat">
+        <span class="privacy-feat-icon">⚡</span>
+        <div class="privacy-feat-title">Secure Enclave 3.0</div>
+        <div class="privacy-feat-desc">A physically isolated quantum co-processor handles all biometric and payment data, running in a Faraday-shielded pocket embedded in the Quantum-Titanium chassis.</div>
+      </div>
+    </div>
+    <p class="privacy-statement">
+      Privacy isn't a feature. It's the <em>foundation</em> — built into the physics of the device itself.
+    </p>
+  </div>
+
+  <!-- SCENE 8: Partners -->
+  <div class="scene" id="scene-8">
+    <div class="partners-eyebrow">Backed By</div>
+    <div class="partners-title">World-Class<br>Partners</div>
+    <div class="partners-sub">The most trusted names in AI and silicon, unified around a single vision.</div>
+    <div class="partners-row">
+      <div class="partner-card">
+        <div class="partner-logo">🤗</div>
+        <div class="partner-name">HuggingFace</div>
+        <div class="partner-role">Official AI Model<br>Marketplace Partner</div>
+        <div style="font-family:'Inter',sans-serif;font-size:13px;color:rgba(255,255,255,0.55);font-style:italic;text-align:center;margin-top:10px;line-height:1.55;">Every model on the Hub — available natively on QuantumX, one tap to install.</div>
+      </div>
+      <div class="partner-card">
+        <div class="partner-logo" style="font-size:36px;font-family:'Inter',sans-serif;color:#76b900;font-weight:700;">Nv</div>
+        <div class="partner-name">NVIDIA</div>
+        <div class="partner-role">Quantum GPU<br>Architecture Partner</div>
+        <div style="font-family:'Inter',sans-serif;font-size:13px;color:rgba(255,255,255,0.55);font-style:italic;text-align:center;margin-top:10px;line-height:1.55;">The QPU's parallel compute fabric is based on NVIDIA's next-generation quantum tensor architecture.</div>
+      </div>
+      <div class="partner-card">
+        <div class="partner-logo" style="font-size:36px;font-family:'Inter',sans-serif;color:#0071c5;font-weight:700;">In</div>
+        <div class="partner-name">Intel</div>
+        <div class="partner-role">Quantum Compression<br>Silicon Partner</div>
+        <div style="font-family:'Inter',sans-serif;font-size:13px;color:rgba(255,255,255,0.55);font-style:italic;text-align:center;margin-top:10px;line-height:1.55;">Intel's Quantum Fab Labs produce the world's only commercially compressed silicon wafers, exclusively for DigiTech.</div>
+      </div>
+    </div>
+    <p style="font-family:'Inter',sans-serif;font-size:clamp(15px,2.2vw,20px);color:rgba(255,255,255,0.65);font-style:italic;max-width:560px;margin:44px auto 0;line-height:1.8;text-align:center;">
+      These partnerships aren't endorsements. They're the collaborative engineering effort that made QuantumX possible — years of joint research, co-designed silicon, and shared conviction that the next era of computing fits in your hand.
+    </p>
+  </div>
+
+  <!-- SCENE 9: Pre-order -->
+  <div class="scene" id="scene-9">
+    <div class="preorder-eyebrow">Reserve Yours Now</div>
+    <div class="preorder-headline">QUANTUMX</div>
+    <div class="preorder-year">Coming 2025</div>
+    <button class="preorder-btn">Pre-order Now →</button>
+    <div class="price-row">
+      <div class="price-tier">
+        <div class="tier-name">Standard</div>
+        <div class="tier-price">$1,299</div>
+        <div class="tier-storage">2TB QStorage</div>
+      </div>
+      <div class="price-tier" style="border-color:rgba(0,229,255,0.3);background:rgba(0,229,255,0.04);">
+        <div class="tier-name" style="color:var(--cyan);">Pro</div>
+        <div class="tier-price">$1,799</div>
+        <div class="tier-storage">10TB QStorage</div>
+      </div>
+      <div class="price-tier">
+        <div class="tier-name">Ultra</div>
+        <div class="tier-price">$2,499</div>
+        <div class="tier-storage">100TB QStorage</div>
+      </div>
+    </div>
+    <div class="digitech-footer">© 2025 DigiTech Industries — All rights reserved</div>
+  </div>
+  <!-- SCENE TECH: Advertising Techniques Paragraph -->
+  <div class="scene" id="scene-tech">
+    <div class="quantum-eyebrow">About This Advertisement</div>
+    <div class="tech-headline">Advertising<br>Techniques Used</div>
+    <div class="tech-grid">
+      <div class="tech-card">
+        <div class="tech-card-name">Scientific Appeal</div>
+        <div class="tech-card-desc">Specs, data, and technical language (512 Quantum Cores, 94% atomic compression, 700B-parameter LLMs) lend credibility and authority to the product claims.</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-card-name">Emotional Appeal</div>
+        <div class="tech-card-desc">The Privacy scene ("Your Data Never Leaves") taps into deep fears about surveillance and data exploitation, making the product feel like a shield — not just a device.</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-card-name">Bandwagon Effect</div>
+        <div class="tech-card-desc">Partnerships with NVIDIA, Intel, and HuggingFace signal that the world's most respected tech companies already trust QuantumX — so you should too.</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-card-name">Glittering Generalities</div>
+        <div class="tech-card-desc">"Infinite Power. Zero Compromise." and "The laws of physics, rewritten" associate QuantumX with limitless possibility and revolutionary change — without specific commitments.</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-card-name">Quality of Life Appeal</div>
+        <div class="tech-card-desc">The "Hardware Hit A Wall" slide shows a world without QuantumX — cloud-dependent, privacy-compromised, underpowered — making the improvement concrete and urgent.</div>
+      </div>
+    </div>
+    <div class="tech-paragraph">
+      This advertisement uses five distinct marketing techniques to sell the QuantumX. <strong>Scientific Appeal</strong> is used throughout the specs and quantum compression slides to build credibility through data — consumers trust numbers and technical language. <strong>Emotional Appeal</strong> appears in the privacy section, targeting the widespread fear of data surveillance, which makes the on-device AI a deeply personal benefit rather than a technical one. The <strong>Bandwagon Effect</strong> is activated through the partner slide: when NVIDIA, Intel, and HuggingFace align with a product, audiences assume it must be legitimate and cutting-edge. <strong>Glittering Generalities</strong> are used in the slogan and title slides to associate QuantumX with words like "quantum," "infinite," and "zero compromise" — aspirational language that makes the product feel transformative. Finally, a <strong>Quality of Life Appeal</strong> is made explicit by showing the pre-QuantumX world: slow, cloud-dependent, and privacy-compromised. Together these techniques were chosen because they mirror how premium technology brands like Apple and NVIDIA build desire — combining emotional resonance with rational justification, so the consumer feels both excited and validated in their purchase decision.
+    </div>
+  </div>
+
+</div><!-- /presentation -->
+
+<script>
+  // ─── Cursor ───────────────────────────────────────────────────
+  const cur = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  document.addEventListener('mousemove', e => {
+    cur.style.left = e.clientX + 'px';
+    cur.style.top = e.clientY + 'px';
+    ring.style.left = e.clientX + 'px';
+    ring.style.top = e.clientY + 'px';
+  });
+
+  // ─── Scene Management ─────────────────────────────────────────
+  const SCENE_IDS = [
+    'scene-0', 'scene-1',
+    'scene-new1',
+    'scene-3', 'scene-4',
+    'scene-new2',
+    'scene-5', 'scene-6', 'scene-7',
+    'scene-new3',
+    'scene-8', 'scene-9',
+    'scene-tech'
+  ];
+  const TOTAL_SCENES = SCENE_IDS.length;
+  let current = 0;
+  let transitioning = false;
+
+  const scenes = SCENE_IDS.map(id => document.getElementById(id));
+  const hint = document.getElementById('tap-hint');
+  const progress = document.getElementById('progress');
+  const ambient = document.getElementById('ambient');
+
+  // Build progress dots (scenes 1–end)
+  for (let i = 1; i < TOTAL_SCENES; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot';
+    d.dataset.scene = i;
+    progress.appendChild(d);
+  }
+  const dots = progress.querySelectorAll('.dot');
+
+  function updateDots(idx) {
+    dots.forEach((d, i) => {
+      d.classList.toggle('active', i + 1 === idx);
+    });
+  }
+
+  const ambients = [
+    'radial-gradient(ellipse at 50% 100%, rgba(0,0,0,0) 0%, #000 100%)',
+    'radial-gradient(ellipse at 30% 60%, rgba(0,229,255,0.04) 0%, #000 70%)',
+    'radial-gradient(ellipse at 70% 40%, rgba(0,102,255,0.05) 0%, #000 70%)',
+    'radial-gradient(ellipse at 50% 50%, rgba(255,80,80,0.04) 0%, #000 65%)',
+    'radial-gradient(ellipse at 50% 50%, rgba(0,229,255,0.08) 0%, #000 60%)',
+    'radial-gradient(ellipse at 50% 60%, rgba(0,229,255,0.06) 0%, #000 65%)',
+    'radial-gradient(ellipse at 40% 50%, rgba(0,229,255,0.05) 0%, #000 60%)',
+    'radial-gradient(ellipse at 30% 50%, rgba(0,200,255,0.07) 0%, #000 65%)',
+    'radial-gradient(ellipse at 60% 40%, rgba(0,255,200,0.05) 0%, #000 65%)',
+    'radial-gradient(ellipse at 50% 50%, rgba(0,229,255,0.06) 0%, #000 65%)',
+    'radial-gradient(ellipse at 40% 40%, rgba(0,229,255,0.05) 0%, #000 60%)',
+    'radial-gradient(ellipse at 40% 50%, rgba(0,102,255,0.07) 0%, #000 65%)',
+    'radial-gradient(ellipse at 50% 40%, rgba(0,229,255,0.1) 0%, #000 55%)',
+  ];
+
+  function goToScene(idx) {
+    if (transitioning || idx < 0 || idx >= TOTAL_SCENES) return;
+    transitioning = true;
+
+    // Deactivate all
+    scenes.forEach(s => s.classList.remove('active'));
+
+    // Activate target
+    setTimeout(() => {
+      scenes[idx].classList.add('active');
+      current = idx;
+      ambient.style.background = ambients[idx] || ambients[0];
+
+      // Update hint
+      if (idx === 0) {
+        hint.textContent = 'CLICK TO BEGIN';
+        hint.style.opacity = '1';
+        progress.classList.remove('visible');
+      } else if (idx === TOTAL_SCENES - 1) {
+        hint.style.opacity = '0';
+        progress.classList.add('visible');
+      } else {
+        hint.textContent = 'CLICK TO CONTINUE';
+        hint.style.opacity = '1';
+        progress.classList.add('visible');
+      }
+
+      updateDots(idx);
+      transitioning = false;
+
+      // Start wave if on phone scene
+      if (idx === 4) startWave();
+    }, 800);
+  }
+
+  // Advance on click
+  document.addEventListener('click', () => {
+    if (current < TOTAL_SCENES - 1) goToScene(current + 1);
+  });
+
+  // Keyboard navigation
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
+      if (current < TOTAL_SCENES - 1) goToScene(current + 1);
+    }
+    if (e.key === 'ArrowLeft') {
+      if (current > 0) goToScene(current - 1);
+    }
+  });
+
+  // ─── Wave animation on phone screen ──────────────────────────
+  function startWave() {
+    const canvas = document.getElementById('wave-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let t = 0;
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = 'rgba(0,229,255,0.8)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      for (let x = 0; x < canvas.width; x++) {
+        const y = canvas.height / 2 +
+          Math.sin((x / 12) + t) * 4 +
+          Math.sin((x / 6) + t * 1.7) * 2 +
+          Math.sin((x / 3) + t * 0.5) * 1;
+        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      t += 0.08;
+      requestAnimationFrame(draw);
+    }
+    draw();
+  }
+
+  // ─── Particles ───────────────────────────────────────────────
+  (function buildParticles() {
+    const field = document.getElementById('particles');
+    if (!field) return;
+    for (let i = 0; i < 40; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const x = Math.random() * 600 - 300;
+      const y = Math.random() * 600 - 300;
+      const dx = (Math.random() - 0.5) * 200;
+      const dy = (Math.random() - 0.5) * 200;
+      const dur = (3 + Math.random() * 5).toFixed(1) + 's';
+      const delay = (Math.random() * 5).toFixed(1) + 's';
+      p.style.cssText = `
+        left: ${x + 300}px;
+        top: ${y + 300}px;
+        --dx: ${dx}px;
+        --dy: ${dy}px;
+        --dur: ${dur};
+        --delay: ${delay};
+      `;
+      field.appendChild(p);
+    }
+  })();
+</script>
+</body>
+</html>
